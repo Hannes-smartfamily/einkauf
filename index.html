@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071B3A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SmartFamily">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<title>SmartFamily</title>
+<script>
+/* ============================================================
+   EINSTELLUNGEN – nur diese zwei Zeilen musst du ausfüllen.
+   Leer lassen = Demo-Modus (Daten nur auf diesem Gerät).
+   ============================================================ */
+window.CONFIG = {
+  SUPABASE_URL: '',   // z. B. 'https://abcdefgh.supabase.co'
+  SUPABASE_KEY: ''    // der "Publishable key" (sb_publishable_…) oder "anon" key
+};
+window.APP_VERSION = '1.3.0';
+</script>
+<style>
+/* SmartFamily – Premium-Design (Redesign 1.3.0)
+   Navy #071B3A · Electric Blue #087BFF · Neon Green #65E500 · weiße Schrift · nur Systemschriften */
+:root{
+  color-scheme:dark;
+  --bg:#071B3A; --bg-2:#0A2349; --card:#0E2A52; --card-2:#12335F; --inset:#0A2247;
+  --ink:#FFFFFF; --muted:#A9B8D3; --line:rgba(255,255,255,.09); --soft:rgba(255,255,255,.07); --field-line:rgba(255,255,255,.16);
+  --blue:#087BFF; --blue-deep:#0563D1; --neon:#65E500; --neon-ink:#071B3A;
+  --green:#65E500; --green-soft:rgba(101,229,0,.12);
+  --amber:#FFD27A; --amber-soft:rgba(255,176,32,.12); --amber-line:#FFB020;
+  --gloss:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 42%);
+  --shadow:0 1px 0 rgba(255,255,255,.05) inset,0 10px 24px rgba(0,0,0,.28);
+  --font:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;
+  --display:-apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;color:var(--ink);font-family:var(--font);overscroll-behavior:none;
+  background:radial-gradient(120% 60% at 50% -10%,#123A73 0%,rgba(18,58,115,0) 60%),var(--bg)}
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+button,input,select,textarea{font-family:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+a{color:#5FB0FF}
+.top{padding:calc(env(safe-area-inset-top) + 14px) 20px 10px;flex:none}
+.eyebrow{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px;min-height:22px}
+h1{margin:2px 0 0;font-family:var(--display);font-size:32px;font-weight:800;letter-spacing:-.6px;color:#fff}
+.dot{width:8px;height:8px;border-radius:4px;background:#6F82A6;display:inline-block}
+.dot.live{background:var(--neon);box-shadow:0 0 8px rgba(101,229,0,.8)}.dot.off{background:var(--amber-line)}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:4px 20px 28px}
+.addrow{display:flex;gap:8px;margin-top:12px}
+.addrow input{flex:1;height:48px;border:1px solid var(--field-line);border-radius:14px;padding:0 14px;background:var(--inset);color:#fff;outline:none;min-width:0}
+.addrow input::placeholder,.field input::placeholder,textarea::placeholder{color:#8FA2C4}
+.addrow input:focus,.field input:focus,.field select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(8,123,255,.25)}
+.iconbtn{width:48px;height:48px;border:none;border-radius:14px;color:#fff;display:flex;align-items:center;justify-content:center;flex:none;
+  background:linear-gradient(180deg,#2A93FF 0%,var(--blue) 30%,#0559C0 100%);box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 6px 16px rgba(8,123,255,.35)}
+.sec{margin-top:18px}
+.sechead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;gap:8px}
+.label{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+.hint{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{position:relative;aspect-ratio:1/1;border-radius:18px;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;
+  background:var(--gloss),var(--card);border:1px solid var(--line);box-shadow:var(--shadow);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;transition:transform .12s}
+.tile:active{transform:scale(.96)}
+.tile.on{color:var(--neon-ink);border-color:rgba(255,255,255,.35);
+  background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 45%),var(--neon);box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 8px 20px rgba(101,229,0,.28)}
+.tile.due{border:2px dashed var(--amber-line)}
+.tile .n{font-size:13px;font-weight:700;line-height:1.2;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.tile .q{font-size:11px;color:var(--muted)}
+.tile.on .q{color:rgba(7,27,58,.78)}
+.tile .badge{position:absolute;top:6px;right:6px;font-size:10px;font-weight:700;background:var(--amber-soft);color:var(--amber);border:1px solid rgba(255,176,32,.35);border-radius:6px;padding:1px 5px}
+.tile .by{position:absolute;top:6px;left:6px;width:18px;height:18px;border-radius:9px;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;background:rgba(7,27,58,.88);color:var(--neon)}
+.card{background:var(--gloss),var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
+.card+.card{margin-top:12px}
+.list{background:var(--gloss),var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--soft);min-height:52px}
+.row:last-child{border-bottom:none}
+.grow{flex:1;min-width:0}
+.t{font-size:15px;font-weight:600;color:#fff}
+.s{font-size:12px;color:var(--muted);margin-top:1px}
+.btn{height:48px;border-radius:14px;border:none;color:#fff;font-weight:700;font-size:15px;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;
+  background:linear-gradient(180deg,#2A93FF 0%,var(--blue) 30%,#0559C0 100%);box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 8px 20px rgba(8,123,255,.3)}
+.btn.green{color:var(--neon-ink);background:linear-gradient(180deg,#8CFF3A 0%,var(--neon) 55%,#52BD00 100%);box-shadow:0 1px 0 rgba(255,255,255,.45) inset,0 8px 20px rgba(101,229,0,.28)}
+.btn.ghost{background:rgba(255,255,255,.06);color:#fff;border:1px solid var(--field-line);box-shadow:none}
+.btn.small{height:38px;font-size:13px;border-radius:10px;padding:0 12px}
+.btn.outline{background:rgba(8,123,255,.12);color:#7DBBFF;border:1px solid rgba(8,123,255,.55);box-shadow:none}
+.btn.block{width:100%}
+.btn:active,.iconbtn:active{transform:translateY(1px)}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:rgba(255,255,255,.06);border:1px solid var(--line);padding:4px;border-radius:14px;margin-top:12px}
+.seg button{height:40px;border:none;border-radius:11px;background:transparent;color:var(--muted);font-weight:700;font-size:14px}
+.seg button.on{color:#fff;background:linear-gradient(180deg,#2A93FF,var(--blue-deep));box-shadow:0 4px 12px rgba(8,123,255,.35)}
+.price{font-family:var(--display);font-size:22px;font-weight:800;color:#fff}
+.pill{font-size:11px;font-weight:800;color:var(--neon-ink);background:var(--neon);border-radius:6px;padding:2px 6px;box-shadow:0 0 12px rgba(101,229,0,.45)}
+.warn{font-size:13px;color:var(--amber);background:var(--amber-soft);border:1px solid rgba(255,176,32,.3);border-radius:12px;padding:10px 12px;line-height:1.45}
+.ok{font-size:13px;color:#C6F79F;background:var(--green-soft);border:1px solid rgba(101,229,0,.3);border-radius:12px;padding:10px 12px;line-height:1.45}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--soft)}
+pre.copy{margin:0;font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:13px;line-height:1.6;white-space:pre-wrap;color:#DCE6F7}
+.dark{background:linear-gradient(160deg,rgba(8,123,255,.22),rgba(8,123,255,0) 55%),#081F44;border:1px solid rgba(8,123,255,.35);color:#fff}
+.bar{height:6px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;border-radius:4px;background:var(--neon)}
+.empty{text-align:center;padding:36px 16px;color:var(--muted);font-size:14px;line-height:1.5}
+.av{width:36px;height:36px;flex:none;border-radius:18px;color:#fff;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px rgba(255,255,255,.12)}
+nav.tabs{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:rgba(7,27,58,.88);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:6px 4px calc(env(safe-area-inset-bottom) + 6px)}
+nav.tabs button{border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-size:11px;color:#8FA2C4;min-height:48px}
+nav.tabs button.on{color:var(--neon);font-weight:700}
+nav.tabs button.on svg{filter:drop-shadow(0 0 6px rgba(101,229,0,.55))}
+.cta{flex:none;padding:10px 20px;border-top:1px solid var(--line);background:rgba(7,27,58,.92)}
+.sheetbg{position:fixed;inset:0;background:rgba(2,10,24,.62);display:flex;align-items:flex-end;z-index:20;animation:fade .15s}
+.sheet{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,0) 120px),var(--bg-2);border-top:1px solid rgba(255,255,255,.12);width:100%;border-radius:24px 24px 0 0;padding:18px 20px calc(env(safe-area-inset-bottom) + 18px);max-height:88dvh;overflow-y:auto;animation:up .2s;color:#fff}
+.sheet h2{margin:0 0 12px;font-family:var(--display);font-size:22px;font-weight:800}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field label{font-size:13px;color:var(--muted);font-weight:600}
+.field input,.field select{height:48px;border:1px solid var(--field-line);border-radius:12px;padding:0 12px;background:var(--inset);color:#fff;outline:none;width:100%}
+.btns{display:flex;gap:8px;margin-top:6px}
+.btns .btn{flex:1}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);background:#FFFFFF;color:var(--neon-ink);font-weight:600;font-size:14px;padding:10px 16px;border-radius:12px;z-index:30;max-width:86vw;text-align:center;animation:fade .15s;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper button{width:40px;height:40px;border-radius:12px;border:1px solid var(--field-line);background:rgba(255,255,255,.06);color:#fff;font-size:20px}
+@keyframes up{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.sheetbg,.sheet,.toast{animation:none}.tile{transition:none}}
+.sr{position:absolute;left:-9999px}
+.okline{color:#C6F79F}.okline svg{vertical-align:-3px}.warnline{color:var(--amber)}
+</style>
+</head>
+<body>
+<div id="app" style="display:contents"></div>
+
+<script>
+'use strict';
+/* ---------------- Hilfen ---------------- */
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)));
+const DAY = 86400000;
+const norm = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+const euro = (n) => '€ ' + Number(n || 0).toFixed(2).replace('.', ',');
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const COLORS = ['#087BFF', '#3E9B00', '#7C4DFF', '#D9447A', '#C77700'];
+const colorFor = (name) => { let h = 0; for (const c of String(name)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return COLORS[h % COLORS.length]; };
+const ini = (name) => (String(name || '?').trim()[0] || '?').toUpperCase();
+
+/* ---------------- Kategorien & Icons ---------------- */
+const CATS = [
+  ['Obst & Gemüse', 'produce', 'apfel äpfel banane birne paradeiser tomate gurke salat zwiebel karotte möhre kartoffel erdäpfel zitrone orange paprika zucchini knoblauch beeren trauben obst gemüse avocado brokkoli pilz champignon kiwi mandarine lauch kraut spinat kräuter petersilie schnittlauch melone mango ingwer'],
+  ['Brot & Gebäck', 'bread', 'brot semmel gebäck toast weckerl kipferl croissant baguette striezel brioche'],
+  ['Milch & Kühlregal', 'dairy', 'milch joghurt butter käse topfen sahne obers rahm eier ei mozzarella skyr kefir margarine frischkäse feta parmesan'],
+  ['Fleisch & Fisch', 'meat', 'fleisch huhn hendl faschiert wurst schinken speck lachs fisch thunfisch salami würstel steak pute schnitzel'],
+  ['Tiefkühl', 'frozen', 'tk tiefkühl pizza eis fischstäbchen pommes'],
+  ['Getränke', 'drink', 'wasser saft bier wein cola limo mineral sirup tee'],
+  ['Kaffee & Süßes', 'coffee', 'kaffee espresso schoko kekse chips zuckerl gummibär süßigkeit'],
+  ['Vorrat', 'pantry', 'nudeln spaghetti penne reis mehl zucker salz öl essig haferflocken müsli konserve dose passata sugo linsen bohnen honig marmelade senf ketchup gewürz brühe suppe cornflakes nüsse'],
+  ['Drogerie & Haushalt', 'home', 'tabs spülmittel waschmittel klopapier toilettenpapier küchenrolle zahnpasta shampoo duschgel seife müllsack müllbeutel taschentuch deo windel reiniger schwamm alufolie frischhalte zahnbürste']
+].map(([name, icon, words]) => ({ name, icon, words: words.split(' ') }));
+function catOf(name) {
+  const n = norm(name); const ws = n.split(/[\s\-]+/);
+  for (const c of CATS) for (const k of c.words) {
+    if (k.length >= 4 ? n.includes(k) : ws.some((w) => w === k || (w.startsWith(k) && k.length >= 3))) return c;
+  }
+  return { name: 'Sonstiges', icon: 'other' };
+}
+const ICONS = {
+  produce: '<path d="M12 8c-4 0-7 2.5-7 6.5S8 21 12 21s7-2.5 7-6.5S16 8 12 8z"/><path d="M12 8c0-2 1-4 3-5"/>',
+  bread: '<path d="M5 10a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v1h-1v9H6v-9H5z"/>',
+  dairy: '<path d="M9 3h6M9.5 3v3L7 9.5V21h10V9.5L14.5 6V3"/><path d="M7 13h10"/>',
+  meat: '<path d="M15 4a5 5 0 0 1 3 9l-6 6a3 3 0 1 1-4-4l6-6a5 5 0 0 1 1-5z"/><circle cx="7" cy="17" r="1"/>',
+  frozen: '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/>',
+  drink: '<path d="M8 3h8l-1 18H9zM8.5 9h7"/>',
+  coffee: '<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M9 3v3M12 3v3"/>',
+  pantry: '<rect x="5" y="7" width="14" height="14" rx="2"/><path d="M7 3h10v4H7zM9 12h6"/>',
+  home: '<path d="M9 3h5v3l3 3v12H7V9l2-3zM9 13h8"/>',
+  other: '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>'
+};
+const svg = (key, size = 30, sw = 1.6) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[key] || ICONS.other}</svg>`;
+const UI = {
+  plus: '<path d="M12 5v14M5 12h14"/>', list: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', cart: '<path d="M3 4h2l2.4 11h11L21 8H6.2"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/>',
+  bulb: '<path d="M12 3a6 6 0 0 0-3.5 10.9V17h7v-3.1A6 6 0 0 0 12 3zM9.5 21h5"/>', people: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3.2 3.2 0 0 1 0 6.2M18 14.3c2 .8 3 2.9 3 5.7"/>',
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/>', check: '<path d="M5 12l5 5 9-10"/>',
+  scan: '<path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M7 8v8M10 8v8M13 8v8M16 8v8"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>', share: '<path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/>'
+};
+const ui = (k, s = 22, sw = 2) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${UI[k]}</svg>`;
+
+/* ---------------- Eingabe zerlegen: "2x Milch, Brot und Eier" ---------------- */
+function parseText(text) {
+  return String(text || '').split(/,|;|\n|\s+und\s+|\s+&\s+|\s+sowie\s+/i).map((p) => p.trim()).filter(Boolean).map((p) => {
+    const m = p.match(/^(\d+[.,]?\d*\s*(?:x|×|stk\.?|stück|kg|g|l|ml|pkg\.?|packungen?|flaschen?|dosen?|bund|becher|gläser|glas|netz|stangen?)?)\s+(.+)$/i);
+    const name = (m ? m[2] : p).replace(/^./, (c) => c.toUpperCase());
+    return { name, qty: m ? m[1].replace(/\s+/g, ' ') : '' };
+  });
+}
+
+const recipeName = (t) => norm(t).replace(/[.!?]+$/, '').replace(/^(?:das\s+)?(?:rezept|zutaten)(?:\s+für)?\s+/, '');
+const findRecipe = (t) => (S.recipes || []).find((r) => norm(r.name) === recipeName(t));
+const DEMO_RECIPE = { id: '00000000-0000-4000-8000-000000000001', name: 'Rindsuppe', items: [
+  { name: 'Suppenfleisch vom Rind', qty: '600 g' }, { name: 'Rindsknochen', qty: '500 g' }, { name: 'Suppengrün', qty: '1 Bund' },
+  { name: 'Zwiebel', qty: '1 Stk' }, { name: 'Lauch', qty: '1 Stange' }, { name: 'Suppennudeln', qty: '250 g' }] };
+
+/* ---------------- Datenquelle: Supabase oder Demo ---------------- */
+const REMOTE = !!(window.CONFIG.SUPABASE_URL && window.CONFIG.SUPABASE_KEY);
+async function rpc(fn, args) {
+  const r = await fetch(window.CONFIG.SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/rpc/' + fn, {
+    method: 'POST', headers: { apikey: window.CONFIG.SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(args)
+  });
+  const txt = await r.text();
+  if (!r.ok) throw new Error(txt || r.status);
+  return txt ? JSON.parse(txt) : null;
+}
+/* Demo-Speicher: gleiche Funktionen wie die Datenbank, nur lokal */
+const Demo = {
+  db() {
+    let d = store.get('el.demo', null);
+    if (!d) {
+      const now = Date.now(); const items = []; const purchases = [];
+      const add = (name, qty, status, by, buys) => {
+        const id = uid(); items.push({ id, name, qty, status, pref: 'alt', added_by: by, updated_at: new Date(now).toISOString() });
+        (buys || []).forEach((d) => purchases.push({ name, bought_at: new Date(now - d * DAY).toISOString(), by }));
+      };
+      add('Bananen', '1 kg', 'list', 'Du', [21, 14, 7]); add('Paradeiser', '500 g', 'list', 'Partner:in', [10]);
+      add('Vollmilch', '2 × 1 l', 'list', 'Partner:in', [12, 8, 4]); add('Naturjoghurt', '2 Stk', 'list', 'Du', [9]);
+      add('Spaghetti', '2 × 500 g', 'list', 'Du', []); add('Butter', '250 g', 'list', 'Du', [20, 10]);
+      add('Kaffeebohnen', '1 kg', 'recent', 'Du', [26, 13]); add('Vollkornbrot', '1 Stk', 'recent', 'Partner:in', [21, 14, 7]);
+      add('Spülmaschinen-Tabs', '1 Pkg', 'recent', 'Du', [30]); add('Zwiebeln', '1 Netz', 'recent', 'Du', [5]);
+      add('Haferflocken', '500 g', 'recent', 'Du', [3]); add('Eier', '10 Stk', 'recent', 'Partner:in', [6]); add('Semmeln', '6 Stk', 'recent', 'Du', [2]);
+      d = { household: { name: 'Unser Haushalt', settings: { minSplit: 3, brand: 'alt' } }, items, purchases, members: [{ name: 'Du' }, { name: 'Partner:in' }], report: null, recipes: [DEMO_RECIPE] };
+      store.set('el.demo', d);
+    }
+    if (!d.recipes) { d.recipes = [DEMO_RECIPE]; store.set('el.demo', d); }
+    return d;
+  },
+  save(d) { store.set('el.demo', d); },
+  async call(fn, a) {
+    const d = this.db(); const now = new Date().toISOString();
+    if (fn === 'get_state') return d;
+    if (fn === 'upsert_item') {
+      const i = d.items.find((x) => x.id === a.p_id);
+      const v = { id: a.p_id, name: a.p_name, qty: a.p_qty, status: a.p_status, pref: a.p_pref, added_by: a.p_by, updated_at: now };
+      if (i) Object.assign(i, v, { added_by: a.p_status === 'list' && i.status !== 'list' ? a.p_by : i.added_by }); else d.items.push(v);
+    }
+    if (fn === 'buy_items') d.items.forEach((i) => { if (a.p_ids.includes(i.id)) { i.status = 'recent'; i.updated_at = now; d.purchases.push({ name: i.name, bought_at: now, by: a.p_by }); } });
+    if (fn === 'delete_item') d.items = d.items.filter((i) => i.id !== a.p_id);
+    if (fn === 'save_settings') d.household.settings = a.p_settings;
+    const addOne = (name, qty) => {
+      const i = d.items.find((x) => norm(x.name) === norm(name));
+      if (i) { i.status = 'list'; if (qty) i.qty = qty; i.updated_at = now; i.added_by = a.p_by; }
+      else d.items.push({ id: uid(), name, qty: qty || '', status: 'list', pref: 'alt', added_by: a.p_by, updated_at: now });
+    };
+    if (fn === 'add_text') parseText(a.p_text).forEach((p) => {
+      const r = d.recipes.find((x) => norm(x.name) === recipeName(p.name));
+      if (r) r.items.forEach((it) => addOne(it.name, it.qty)); else addOne(p.name, p.qty);
+    });
+    if (fn === 'add_items') a.p_items.forEach((it) => addOne(it.name, it.qty));
+    if (fn === 'add_scanned') {
+      let i = d.items.find((x) => x.ean === a.p_ean);
+      if (i) { i.status = 'list'; i.added_by = a.p_by; i.updated_at = now; this.save(d); return i.name; }
+      if (!a.p_name) return null;
+      addOne(a.p_name, ''); i = d.items.find((x) => norm(x.name) === norm(a.p_name)); i.ean = a.p_ean; this.save(d); return i.name;
+    }
+    if (fn === 'save_recipe') { d.recipes = d.recipes.filter((r) => r.id !== a.p_id && norm(r.name) !== norm(a.p_name)); d.recipes.push({ id: a.p_id, name: a.p_name, items: a.p_items }); }
+    if (fn === 'delete_recipe') d.recipes = d.recipes.filter((r) => r.id !== a.p_id);
+    this.save(d); return null;
+  }
+};
+const api = (fn, args) => REMOTE ? rpc(fn, Object.assign({ p_code: me.code }, args)) : Demo.call(fn, args);
+
+/* ---------------- Zustand ---------------- */
+let me = store.get('el.me', REMOTE ? null : { code: 'demo', name: 'Du' });
+let S = { household: { name: '', settings: { minSplit: 3, brand: 'alt' } }, items: [], purchases: [], members: [], report: null, recipes: [] };
+let tab = store.get('el.tab', 'list');
+let online = true, lastSync = 0, busy = 0, lastHash = '';
+
+async function refresh() {
+  if (!me) return;
+  const before = lastHash + '|' + online;
+  try {
+    const d = await api('get_state', {});
+    if (d && !busy) { const h = JSON.stringify(d); if (h !== lastHash) { lastHash = h; S = Object.assign(S, JSON.parse(h)); S.items = S.items || []; S.purchases = S.purchases || []; } }
+    online = true; lastSync = Date.now();
+  } catch (e) { online = false; }
+  // nur neu zeichnen, wenn sich wirklich etwas geändert hat (sonst stört es beim Tippen/Scrollen)
+  if (lastHash + '|' + online !== before || !$('main')) render();
+}
+async function act(fn, args, local) {
+  busy++; if (local) { local(); render(); }
+  try { await api(fn, args); online = true; } catch (e) { online = false; toast('Keine Verbindung – bitte nochmal versuchen'); }
+  busy--; lastHash = ''; refresh();
+}
+
+/* ---------------- Lernen: Rhythmus pro Artikel ---------------- */
+function learn() {
+  const by = {};
+  S.purchases.forEach((p) => { const k = norm(p.name); (by[k] = by[k] || { name: p.name, times: [] }).times.push(new Date(p.bought_at).getTime()); });
+  const now = Date.now(); const out = {};
+  Object.entries(by).forEach(([k, v]) => {
+    const t = v.times.sort((a, b) => a - b);
+    // Kaufe am selben Tag zählen einmal
+    const days = t.filter((x, i) => i === 0 || x - t[i - 1] > DAY / 2);
+    const last = days[days.length - 1];
+    let every = null, next = null, due = false, pct = 0;
+    if (days.length >= 2) {
+      const gaps = days.slice(1).map((x, i) => x - days[i]);
+      every = Math.max(1, Math.round(gaps.reduce((a, b) => a + b, 0) / gaps.length / DAY));
+      next = last + every * DAY;
+      pct = Math.min(100, Math.round(((now - last) / (every * DAY)) * 100));
+      due = now >= next - Math.max(1, every * 0.15) * DAY;
+    }
+    out[k] = { name: v.name, count: days.length, last, every, next, due, pct };
+  });
+  return out;
+}
+const rhythmText = (e) => !e ? '' : e === 1 ? 'täglich' : e === 7 ? 'wöchentlich' : e >= 28 && e <= 32 ? 'monatlich' : e % 7 === 0 ? `alle ${e / 7} Wochen` : `alle ${e} Tage`;
+const inDays = (t) => { const d = Math.round((t - Date.now()) / DAY); return d <= 0 ? 'fällig' : d === 1 ? 'morgen' : `in ${d} Tagen`; };
+
+/* ---------------- Aktionen ---------------- */
+function addFromInput() {
+  const el = $('#add'); const v = el.value.trim(); if (!v) return;
+  el.value = '';
+  const r = findRecipe(v); if (r) { recipeSheet(r); return; }
+  act('add_text', { p_text: v, p_by: me.name }, () => parseText(v).forEach((p) => {
+    const i = S.items.find((x) => norm(x.name) === norm(p.name));
+    if (i) { i.status = 'list'; if (p.qty) i.qty = p.qty; } else S.items.push({ id: uid(), name: p.name, qty: p.qty, status: 'list', pref: 'alt', added_by: me.name });
+  }));
+}
+function setStatus(i, status) {
+  if (status === 'recent' && i.status === 'list') {
+    act('buy_items', { p_ids: [i.id], p_by: me.name }, () => { i.status = 'recent'; S.purchases.push({ name: i.name, bought_at: new Date().toISOString() }); });
+  } else {
+    act('upsert_item', { p_id: i.id, p_name: i.name, p_qty: i.qty || '', p_status: status, p_pref: i.pref || 'alt', p_by: me.name }, () => { i.status = status; i.added_by = me.name; });
+  }
+}
+function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2200); }
+async function copy(text, msg) {
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (x) {} ta.remove(); }
+  toast(msg || 'Kopiert');
+}
+
+/* ---------------- Sheets (Dialoge) ---------------- */
+function sheet(html, bind) {
+  closeSheet();
+  const bg = document.createElement('div'); bg.className = 'sheetbg'; bg.id = 'sheet';
+  bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;
+  bg.addEventListener('click', (e) => { if (e.target === bg) closeSheet(); });
+  document.body.appendChild(bg); if (bind) bind(bg);
+}
+function closeSheet() { const s = $('#sheet'); if (s) s.remove(); }
+function editItem(i) {
+  sheet(`<h2>${esc(i.name)}</h2>
+    <div class="field"><label for="e-name">Name</label><input id="e-name" value="${esc(i.name)}"></div>
+    <div class="field"><label for="e-qty">Menge</label><input id="e-qty" value="${esc(i.qty || '')}" placeholder="z. B. 2 × 1 l"></div>
+    <div class="field"><label for="e-pref">Beim Preisvergleich</label><select id="e-pref">
+      <option value="alt" ${i.pref !== 'exact' && i.pref !== 'cheap' ? 'selected' : ''}>Unsere Marke + günstigere Alternative zeigen</option>
+      <option value="exact" ${i.pref === 'exact' ? 'selected' : ''}>Nur genau diese Marke</option>
+      <option value="cheap" ${i.pref === 'cheap' ? 'selected' : ''}>Marke egal – das Günstigste</option></select></div>
+    <div class="btns"><button class="btn ghost" id="e-del">Löschen</button><button class="btn green" id="e-save">Speichern</button></div>`, (b) => {
+    b.querySelector('#e-save').onclick = () => {
+      const name = b.querySelector('#e-name').value.trim() || i.name, qty = b.querySelector('#e-qty').value.trim(), pref = b.querySelector('#e-pref').value;
+      closeSheet();
+      act('upsert_item', { p_id: i.id, p_name: name, p_qty: qty, p_status: i.status, p_pref: pref, p_by: i.added_by || me.name }, () => Object.assign(i, { name, qty, pref }));
+    };
+    b.querySelector('#e-del').onclick = () => { closeSheet(); act('delete_item', { p_id: i.id }, () => { S.items = S.items.filter((x) => x !== i); }); };
+  });
+}
+
+/* ---------------- Shops ---------------- */
+const SHOPS = [
+  { id: 'gurkerl', name: 'gurkerl.at', url: 'https://www.gurkerl.at', note: 'Preise ohne PC prüfbar', def: true },
+  { id: 'alfies', name: 'Alfies', url: 'https://www.alfies.at', note: 'nur mit PC prüfbar', def: true },
+  { id: 'foodora', name: 'BILLA über foodora', url: 'https://www.foodora.at', note: 'Express, meist teurer · nur mit PC', def: false },
+  { id: 'wolt', name: 'Wolt Market / SPAR über Wolt', url: 'https://wolt.com/de/aut/vienna', note: 'Express, meist teurer · nur mit PC', def: false }
+];
+const activeShops = () => { const st = S.household.settings || {}; return SHOPS.filter((x) => (st.shops ? st.shops.includes(x.id) : x.def)); };
+
+/* ---------------- Strichcode-Scanner ---------------- */
+// iPhone/Safari hat keinen eingebauten Barcode-Leser für Web-Apps → ZXing (kostenlos) wird bei Bedarf geladen.
+const ZXING_URL = 'https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';
+let zxingLoading = null, scanReader = null, lastCode = '', lastCodeAt = 0, scanBusy = false;
+const loadZXing = () => zxingLoading || (zxingLoading = new Promise((ok, fail) => {
+  if (window.ZXing) return ok(window.ZXing);
+  const sc = document.createElement('script'); sc.src = ZXING_URL; sc.onload = () => ok(window.ZXing); sc.onerror = () => { zxingLoading = null; fail(new Error('ZXing')); };
+  document.head.appendChild(sc);
+}));
+let lookupEAN = async function (ean) {
+  // Open Food Facts: freie Produktdatenbank. Name = Marke + Produkt + Menge
+  try {
+    const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(ean)}?fields=product_name,product_name_de,brands,quantity`);
+    const j = await r.json(); if (j.status !== 1 || !j.product) return null;
+    const p = j.product, brand = String(p.brands || '').split(',')[0].trim(), name = (p.product_name_de || p.product_name || '').trim();
+    if (!name) return null;
+    return [brand && !name.toLowerCase().includes(brand.toLowerCase()) ? brand : '', name, p.quantity || ''].filter(Boolean).join(' ').replace(/\s+/g, ' ');
+  } catch (e) { return null; }
+}
+function scanStatus(html, kind) { const el = $('#scanstatus'); if (el) { el.innerHTML = html; el.className = kind || ''; } }
+async function handleCode(ean) {
+  const now = Date.now();
+  if (scanBusy || (ean === lastCode && now - lastCodeAt < 4000)) return;
+  scanBusy = true; lastCode = ean; lastCodeAt = now;
+  if (navigator.vibrate) navigator.vibrate(30);
+  scanStatus(`Strichcode ${esc(ean)} erkannt – suche Produkt …`);
+  try {
+    let name = await api('add_scanned', { p_ean: ean, p_name: null, p_by: me.name });       // schon bekannt?
+    if (!name) { const found = await lookupEAN(ean); if (found) name = await api('add_scanned', { p_ean: ean, p_name: found, p_by: me.name }); }
+    if (name) { scanStatus(`${ui('check', 16, 2.6)} <b>${esc(name)}</b> ist auf der Liste. Nächstes Produkt scannen …`, 'okline'); lastHash = ''; refresh(); }
+    else askScanName(ean);
+  } catch (e) { scanStatus('Keine Verbindung – bitte nochmal scannen.', 'warnline'); }
+  scanBusy = false;
+}
+function askScanName(ean) {
+  scanBusy = true;
+  const box = $('#scanask'); if (!box) return;
+  box.innerHTML = `<div class="field" style="margin:0"><label for="sn">Unbekanntes Produkt (${esc(ean)}) – wie heißt es? Nur einmal nötig.</label>
+    <div class="addrow" style="margin-top:4px"><input id="sn" placeholder="z. B. Schärdinger Vollmilch 1 l"><button class="iconbtn" id="snok" aria-label="Speichern">${ui('check', 20, 2.4)}</button></div></div>`;
+  const save = async () => { const v = $('#sn').value.trim(); if (!v) return; box.innerHTML = ''; try { const n = await api('add_scanned', { p_ean: ean, p_name: v, p_by: me.name }); scanStatus(`${ui('check', 16, 2.6)} <b>${esc(n)}</b> ist auf der Liste und wird ab jetzt erkannt.`, 'okline'); lastHash = ''; refresh(); } catch (e) { scanStatus('Keine Verbindung.', 'warnline'); } scanBusy = false; };
+  $('#snok').onclick = save; $('#sn').onkeydown = (e) => { if (e.key === 'Enter') save(); }; $('#sn').focus();
+}
+function stopScanner() { try { if (scanReader) scanReader.reset(); } catch (e) {} scanReader = null; const v = $('#scanvideo'); if (v && v.srcObject) { v.srcObject.getTracks().forEach((t) => t.stop()); v.srcObject = null; } }
+async function openScanner() {
+  sheet(`<h2>Strichcode scannen</h2>
+    <div style="position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:4/3">
+      <video id="scanvideo" playsinline muted autoplay style="width:100%;height:100%;object-fit:cover"></video>
+      <div aria-hidden="true" style="position:absolute;left:12%;right:12%;top:38%;height:24%;border:3px solid var(--neon);border-radius:12px;box-shadow:0 0 18px rgba(101,229,0,.5)"></div></div>
+    <p id="scanstatus" style="font-size:14px;line-height:1.5;margin:12px 0 8px;min-height:42px">Halte den Strichcode in den Rahmen. Erkannte Produkte kommen automatisch auf die Liste.</p>
+    <div id="scanask"></div>
+    <div id="scandemo"></div>
+    <div class="btns"><button class="btn green" id="scandone">Fertig</button></div>`, (b) => {
+    b.querySelector('#scandone').onclick = () => { stopScanner(); closeSheet(); };
+    b.addEventListener('click', (e) => { if (e.target === b) stopScanner(); });
+  });
+  const demoBtn = () => { $('#scandemo').innerHTML = `<button class="btn outline block" id="fakescan" style="margin-bottom:8px">Beispiel-Scan (Entwurf)</button>`; $('#fakescan').onclick = () => handleCode('9001400150203'); };
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('nocam');
+    const ZX = await loadZXing();
+    const hints = new Map(); hints.set(ZX.DecodeHintType.POSSIBLE_FORMATS, [ZX.BarcodeFormat.EAN_13, ZX.BarcodeFormat.EAN_8, ZX.BarcodeFormat.UPC_A, ZX.BarcodeFormat.UPC_E]);
+    scanReader = new ZX.BrowserMultiFormatReader(hints, 300);
+    await scanReader.decodeFromConstraints({ video: { facingMode: 'environment' } }, 'scanvideo', (res) => { if (res) handleCode(res.getText()); });
+  } catch (e) {
+    scanStatus(e.message === 'ZXing' ? 'Scanner konnte nicht geladen werden – Internetverbindung prüfen.' : 'Kamera nicht verfügbar. Am iPhone in der installierten App beim Nachfragen „Erlauben" tippen.', 'warnline');
+    if (!REMOTE) demoBtn();
+  }
+}
+// Demo-Produktdatenbank für den Entwurf (ohne Internet)
+const _lookup = lookupEAN;
+lookupEAN = async (ean) => (!REMOTE && ean === '9001400150203') ? 'Schärdinger Vollmilch 3,5 % 1 l' : _lookup(ean);
+
+/* ---------------- Rezepte ---------------- */
+function recipeSheet(r) {
+  const onList = new Set(S.items.filter((i) => i.status === 'list').map((i) => norm(i.name)));
+  sheet(`<h2>${esc(r.name)}</h2><p class="s" style="font-size:14px;margin:-4px 0 12px">Weghaken, was ihr schon zu Hause habt.</p>
+    <div class="list">${r.items.map((it, n) => `<label class="row" style="cursor:pointer"><input type="checkbox" data-ri="${n}" ${onList.has(norm(it.name)) ? '' : 'checked'} style="width:22px;height:22px;accent-color:var(--neon);flex:none">
+      <div class="grow"><div class="t">${esc(it.name)}</div><div class="s">${esc(it.qty || '')}${onList.has(norm(it.name)) ? ' · steht schon auf der Liste' : ''}</div></div></label>`).join('')}</div>
+    <div class="btns" style="margin-top:14px"><button class="btn ghost" id="r-edit">Bearbeiten</button><button class="btn green" id="r-add">Auf die Liste</button></div>`, (b) => {
+    b.querySelector('#r-edit').onclick = () => recipeEdit(r);
+    b.querySelector('#r-add').onclick = () => {
+      const pick = [...b.querySelectorAll('[data-ri]')].filter((c) => c.checked).map((c) => r.items[+c.dataset.ri]);
+      closeSheet(); if (!pick.length) return;
+      act('add_items', { p_items: pick, p_by: me.name }, () => pick.forEach((it) => {
+        const i = S.items.find((x) => norm(x.name) === norm(it.name));
+        if (i) { i.status = 'list'; if (it.qty) i.qty = it.qty; } else S.items.push({ id: uid(), name: it.name, qty: it.qty, status: 'list', pref: 'alt', added_by: me.name });
+      }));
+      toast(`${r.name}: ${pick.length} Zutaten auf der Liste`);
+    };
+  });
+}
+function recipeEdit(r) {
+  const isNew = !r;
+  r = r || { id: uid(), name: '', items: [] };
+  const toText = (items) => items.map((it) => (it.qty ? it.qty + ' ' : '') + it.name).join('\n');
+  sheet(`<h2>${isNew ? 'Neues Rezept' : 'Rezept bearbeiten'}</h2>
+    <div class="field"><label for="re-name">Name (so sagst du es zu Siri)</label><input id="re-name" value="${esc(r.name)}" placeholder="z. B. Rindsuppe"></div>
+    <div class="field"><label for="re-items">Zutaten – eine pro Zeile, Menge vorne</label>
+      <textarea id="re-items" rows="7" style="border:1px solid var(--field-line);border-radius:12px;padding:10px 12px;background:var(--inset);color:#fff;font:inherit;font-size:16px;width:100%;resize:vertical" placeholder="600 g Suppenfleisch&#10;1 Bund Suppengrün&#10;1 Zwiebel">${esc(toText(r.items))}</textarea></div>
+    <button class="btn outline small" id="re-fill">Aktuelle Liste übernehmen</button>
+    <div class="btns" style="margin-top:14px">${isNew ? '' : '<button class="btn ghost" id="re-del">Löschen</button>'}<button class="btn green" id="re-save">Speichern</button></div>`, (b) => {
+    b.querySelector('#re-fill').onclick = () => { b.querySelector('#re-items').value = toText(S.items.filter((i) => i.status === 'list').map((i) => ({ name: i.name, qty: i.qty }))); };
+    b.querySelector('#re-save').onclick = () => {
+      const name = b.querySelector('#re-name').value.trim();
+      const items = b.querySelector('#re-items').value.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => parseText(l.replace(/,/g, ' '))[0]).filter(Boolean);
+      if (!name || !items.length) { toast('Bitte Name und mindestens eine Zutat eingeben'); return; }
+      closeSheet();
+      act('save_recipe', { p_id: r.id, p_name: name, p_items: items }, () => { S.recipes = (S.recipes || []).filter((x) => x.id !== r.id).concat([{ id: r.id, name, items }]); });
+      toast(`Rezept „${name}" gespeichert – sag „Hey Siri, Einkauf" → „${name}"`);
+    };
+    const del = b.querySelector('#re-del'); if (del) del.onclick = () => { closeSheet(); act('delete_recipe', { p_id: r.id }, () => { S.recipes = S.recipes.filter((x) => x.id !== r.id); }); };
+  });
+}
+
+/* ---------------- Ansichten ---------------- */
+function tileHTML(i, kind, extra) {
+  const c = catOf(i.name);
+  return `<button class="tile ${kind === 'list' ? 'on' : kind === 'due' ? 'due' : ''}" data-id="${esc(i.id)}" data-kind="${kind}" aria-label="${esc(i.name)}${kind === 'list' ? ' – als gekauft markieren' : ' – auf die Liste'}">
+    ${kind === 'due' ? '<span class="badge">fällig</span>' : ''}
+    ${kind === 'list' && i.added_by && i.added_by !== me.name ? `<span class="by" title="von ${esc(i.added_by)}">${esc(ini(i.added_by))}</span>` : ''}
+    ${svg(c.icon)}<span class="n">${esc(i.name)}</span><span class="q">${esc(extra || i.qty || ' ')}</span></button>`;
+}
+function viewList() {
+  const L = learn();
+  const onList = S.items.filter((i) => i.status === 'list');
+  const sortCat = (a, b) => CATS.findIndex((c) => c.name === catOf(a.name).name) - CATS.findIndex((c) => c.name === catOf(b.name).name) || a.name.localeCompare(b.name, 'de');
+  onList.sort(sortCat);
+  const due = S.items.filter((i) => i.status !== 'list' && L[norm(i.name)] && L[norm(i.name)].due);
+  const recent = S.items.filter((i) => i.status !== 'list' && !due.includes(i)).sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || '')).slice(0, 30);
+  const sec = (title, hint, arr, kind, extra) => !arr.length ? '' : `<div class="sec"><div class="sechead"><span class="label">${title}</span><span class="hint">${hint}</span></div>
+    <div class="grid">${arr.map((i) => tileHTML(i, kind, extra && extra(i))).join('')}</div></div>`;
+  return {
+    eyebrow: `<span>${esc(S.household.name || 'SmartFamily')}</span>`,
+    title: 'Einkaufsliste',
+    head: `<div class="addrow"><label for="add" class="sr">Artikel hinzufügen</label>
+      <input id="add" enterkeyhint="done" autocomplete="off" autocorrect="on" placeholder="z. B. 2 Milch, Brot und Eier">
+      <button class="iconbtn" id="scanbtn" aria-label="Strichcode scannen" style="background:rgba(255,255,255,.06);color:#fff;border:1px solid var(--field-line);box-shadow:none">${ui('scan', 22, 1.8)}</button>
+      <button class="iconbtn" id="addbtn" aria-label="Hinzufügen">${ui('plus', 20, 2.2)}</button></div>
+      <div style="display:flex;gap:8px;overflow-x:auto;margin-top:10px;padding-bottom:2px;-webkit-overflow-scrolling:touch" aria-label="Rezepte">
+        ${(S.recipes || []).slice().sort((a, b) => a.name.localeCompare(b.name, 'de')).map((r) => `<button class="btn small outline" style="flex:none;border-radius:20px" data-recipe="${esc(r.id)}">${ui('list', 15)} ${esc(r.name)}</button>`).join('')}
+        <button class="btn small ghost" style="flex:none;border-radius:20px" id="newrecipe">+ Rezept</button></div>`,
+    body: (onList.length ? '' : `<div class="empty">Die Liste ist leer.<br>Tippe oben etwas ein oder sag „Hey Siri, Einkauf".</div>`)
+      + sec('Auf der Liste', `${onList.length} Artikel`, onList, 'list')
+      + sec('Bald fällig', 'gelernt aus euren Einkäufen', due, 'due', (i) => rhythmText(L[norm(i.name)].every))
+      + sec('Zuletzt gekauft', 'antippen = wieder drauf', recent, 'recent')
+      + `<p class="hint" style="text-align:center;margin-top:18px">Antippen = auf die Liste · nochmal = gekauft · lange drücken = bearbeiten · Rezeptname eintippen = alle Zutaten · Strichcode-Knopf = Produkt scannen</p>`,
+    cta: onList.length ? `<button class="btn block" data-go="compare">Preise vergleichen ${ui('chart', 18)}</button>` : ''
+  };
+}
+function demoReport() {
+  return { created_at: new Date().toISOString(), demo: true, recommended: 'gurkerl.at', shops: [
+    { name: 'gurkerl.at', slot: 'Morgen 8–10 Uhr', goods: 47.4, shipping: 2.9, available: 9, total_items: 9, missing: [], items: [] },
+    { name: 'Alfies', status: 'not_checked', reason: 'pc_off' },
+    { name: 'BILLA über foodora', slot: 'in 30 Min.', goods: 51.6, shipping: 3.99, available: 8, total_items: 9, missing: ['Haferflocken'], items: [] }],
+    split: { total: 55.2, saving: -4.9, parts: [{ shop: 'gurkerl.at', count: 6, goods: 31.2, shipping: 2.9 }, { shop: 'BILLA über foodora', count: 3, goods: 17.1, shipping: 3.99 }] },
+    alternatives: [{ item: 'Kaffeebohnen 1 kg', ours: '€ 15,49', alt: 'Eigenmarke € 12,99', save: 2.5 }, { item: 'Butter 250 g', ours: '€ 3,29', alt: 'Aktion € 2,49', save: 0.8 }] };
+}
+let cmpMode = 'one', showDemo = false;
+function compareText() {
+  const items = S.items.filter((i) => i.status === 'list');
+  const pref = { exact: 'nur diese Marke', cheap: 'Marke egal' };
+  return `Preisvergleich für meine Einkaufs-App (1040 Wien), Regeln laut MASTER.md Abschnitt 7.\nShops: ${activeShops().map((x) => x.name).join(', ')}\nHaushalts-Code: ${me.code}\nListe:\n` +
+    items.map((i) => `- ${i.qty ? i.qty + ' ' : ''}${i.name}${i.ean ? ' [EAN ' + i.ean + ']' : ''}${pref[i.pref] ? ' (' + pref[i.pref] + ')' : ''}`).join('\n');
+}
+async function startCompare() {
+  const text = compareText();
+  await copy(text, 'Liste kopiert – in Claude einfügen und senden');
+  const a = document.createElement('a'); a.href = 'https://claude.ai/new?q=' + encodeURIComponent(text); a.target = '_blank'; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function viewCompare() {
+  const R = S.report || (showDemo || !REMOTE ? demoReport() : null);
+  const n = S.items.filter((i) => i.status === 'list').length;
+  const startCard = `<div class="card" style="margin-bottom:12px"><div class="t" style="font-weight:600">Jetzt vergleichen</div>
+    <div class="s" style="font-size:13px;line-height:1.5;margin:4px 0 12px">Öffnet Claude mit eurer aktuellen Liste. Ist der PC an, prüfe ich alle gewählten Shops (${esc(activeShops().map((x) => x.name).join(', '))}), sonst nur gurkerl.at.</div>
+    <button class="btn green block" id="startcmp" ${n ? '' : 'disabled style="opacity:.5"'}>Preisvergleich jetzt starten</button></div>`;
+  if (!R) return { title: 'Preisvergleich', eyebrow: `<span>${n} Artikel · 1040 Wien</span>`, body: startCard + `<div class="empty">Noch kein Preisvergleich vorhanden.<br>Automatisch: jeden Samstag früh.<br><br><button class="btn outline small" id="demo">Beispiel ansehen</button></div>` };
+  const ageDays = (Date.now() - new Date(R.created_at).getTime()) / DAY;
+  const unchecked = (R.shops || []).filter((s) => s.status === 'not_checked');
+  const checked = (R.shops || []).filter((s) => s.status !== 'not_checked');
+  const info = unchecked.map((s) => `<div class="warn" role="status" style="margin-bottom:12px"><b>${esc(s.name)} wurde nicht geprüft</b> – ${s.reason === 'pc_off' ? 'der PC war aus.' : esc(s.reason || 'nicht erreichbar.')}<br>Wenn du ${esc(s.name)} mit vergleichen willst: PC starten (Claude-App öffnen), dann hier „Preisvergleich jetzt starten" tippen.</div>`).join('')
+    + (ageDays > 8 ? `<div class="warn" style="margin-bottom:12px">Dieser Vergleich ist ${Math.floor(ageDays)} Tage alt. Die Preise können sich geändert haben.</div>` : '');
+  const shops = checked.map((s) => Object.assign({}, s, { total: (s.goods || 0) + (s.shipping || 0) })).sort((a, b) => a.total - b.total);
+  const best = shops[0] || { name: '–', total: 0 };
+  const minSplit = (S.household.settings || {}).minSplit ?? 3;
+  const when = new Date(R.created_at).toLocaleString('de-AT', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
+  let body = '';
+  if (cmpMode === 'one') {
+    body = shops.map((s) => `<div class="card"><div style="display:flex;align-items:center;gap:12px">
+      <div class="grow"><div class="t" style="font-weight:600">${esc(s.name)}</div><div class="s">${esc(s.slot || '')}</div></div>
+      <div style="text-align:right"><div class="price">${euro(s.total)}</div>${s === best ? '<span class="pill">Günstigster</span>' : ''}</div></div>
+      <div class="three"><div><div class="s">Waren</div><div class="t">${euro(s.goods)}</div></div><div><div class="s">Lieferung</div><div class="t">${euro(s.shipping)}</div></div><div><div class="s">Verfügbar</div><div class="t">${s.available ?? '–'} / ${s.total_items ?? '–'}</div></div></div>
+      ${s.missing && s.missing.length ? `<div class="s" style="color:var(--amber);margin-top:8px">Fehlt: ${esc(s.missing.join(', '))}</div>` : ''}</div>`).join('');
+  } else if (!R.split) {
+    body = `<div class="card"><div class="s" style="font-size:14px">Für einen Mix braucht es mindestens zwei geprüfte Shops.</div></div>`;
+  } else if (R.split) {
+    const worth = R.split.saving >= minSplit;
+    body = `<div class="card"><div class="t" style="font-weight:600;margin-bottom:10px">Aufteilen auf ${R.split.parts.length} Shops</div>
+      ${R.split.parts.map((p) => `<div style="display:flex;justify-content:space-between;font-size:14px;padding:4px 0"><span>${esc(p.shop)} · ${p.count} Artikel</span><span>${euro(p.goods)} + ${euro(p.shipping)}</span></div>`).join('')}
+      <div style="display:flex;justify-content:space-between;font-weight:600;padding-top:10px;margin-top:8px;border-top:1px solid var(--soft)"><span>Gesamt</span><span>${euro(R.split.total)}</span></div>
+      <div class="${worth ? 'ok' : 'warn'}" style="margin-top:12px">${worth ? `Spart ${euro(R.split.saving)} gegenüber ${esc(best.name)} – lohnt sich.` : `Lohnt sich nicht: ${R.split.saving < 0 ? euro(-R.split.saving) + ' teurer' : 'nur ' + euro(R.split.saving) + ' Ersparnis'} (eure Grenze: ${euro(minSplit)}). Empfehlung: alles bei ${esc(best.name)}.`}</div></div>`;
+  }
+  const alts = (R.alternatives || []).length ? `<div class="sec"><div class="sechead"><span class="label">Günstigere Alternativen</span></div><div class="list">${R.alternatives.map((a) => `<div class="row"><div class="grow"><div class="t">${esc(a.item)}</div><div class="s">${esc(a.ours)} → ${esc(a.alt)}</div></div><span style="font-weight:600;color:var(--green)">− ${euro(a.save)}</span></div>`).join('')}</div></div>` : '';
+  return {
+    title: 'Preisvergleich', eyebrow: `<span>${n} Artikel · 1040 Wien</span>`,
+    head: `<div class="seg" role="group" aria-label="Modus"><button class="${cmpMode === 'one' ? 'on' : ''}" data-mode="one">Ein Shop</button><button class="${cmpMode === 'split' ? 'on' : ''}" data-mode="split">Günstigster Mix</button></div>`,
+    body: info + body + unchecked.map((u) => `<div class="card" style="opacity:.6"><div class="t" style="font-weight:600">${esc(u.name)}</div><div class="s">nicht geprüft – keine Preise geraten</div></div>`).join('') + alts + startCard.replace('margin-bottom:12px', 'margin-top:16px') + `<p class="hint" style="text-align:center;margin-top:16px">${R.demo ? 'Beispielwerte – echte Preise kommen vom wöchentlichen Vergleich' : 'Preise geprüft ' + esc(when)}</p>`,
+    cta: `<button class="btn block" data-go="order">Bestellliste für ${esc(R.recommended || best.name)} ${ui('cart', 18)}</button>`
+  };
+}
+function viewOrder() {
+  const onList = S.items.filter((i) => i.status === 'list');
+  const R = S.report;
+  const rec = R && (R.shops || []).find((s) => s.name === R.recommended);
+  const lines = rec && rec.items && rec.items.length ? rec.items.map((x) => ({ search: x.product || x.name, qty: x.qty || '', price: x.price != null ? euro(x.price) : '' }))
+    : onList.map((i) => ({ search: i.name, qty: i.qty || '1', price: '' }));
+  const text = lines.map((l) => (l.qty ? l.qty + '  ' : '') + l.search).join('\n');
+  return {
+    title: 'Bestellliste', eyebrow: `<span>${rec ? esc(rec.name) + ' · ' + euro((rec.goods || 0) + (rec.shipping || 0)) + ' inkl. Lieferung' : lines.length + ' Artikel'}</span>`,
+    body: !lines.length ? `<div class="empty">Nichts zu bestellen – die Liste ist leer.</div>` : `
+      <div class="card dark"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span style="font-size:13px;font-weight:600;color:#fff">Ganze Liste als Text</span>
+      <button class="btn small ghost" id="copyall">${ui('copy', 15)} Kopieren</button></div><pre class="copy">${esc(text)}</pre></div>
+      <div class="sec"><div class="sechead"><span class="label">Einzeln in die Shop-Suche</span></div><div class="list">
+      ${lines.map((l, n) => `<div class="row"><div class="grow"><div class="t">${esc(l.search)}</div><div class="s">${esc(l.qty)}${l.price ? ' · ' + esc(l.price) : ''}</div></div><button class="btn small outline" data-copy="${n}">Kopieren</button></div>`).join('')}
+      </div></div>
+      <div class="ok" style="margin-top:14px">So geht's: Shop öffnen → Artikel einzeln suchen (oder Liste einfügen, falls der Shop das anbietet) → nach der Bestellung hier „Bestellt" tippen. Dann lernt die App mit.</div>`,
+    cta: lines.length ? `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${rec && rec.url ? `<a class="btn ghost" href="${esc(rec.url)}" target="_blank" rel="noopener">Shop öffnen</a>` : '<span></span>'}<button class="btn green" id="ordered">${ui('check', 16, 2.4)} Bestellt</button></div>` : '',
+    _lines: lines, _text: text
+  };
+}
+function viewLearn() {
+  const L = Object.values(learn()).sort((a, b) => b.count - a.count);
+  const n = new Set(S.purchases.map((p) => String(p.bought_at).slice(0, 10))).size;
+  const known = L.filter((x) => x.every);
+  const st = S.household.settings || {};
+  return {
+    title: 'Was wir so kaufen', eyebrow: `<span>${n} Einkaufstage erfasst · ${known.length} Rhythmen erkannt</span>`,
+    body: `<div class="card"><div class="t" style="font-weight:600">So lernt die App</div><div class="s" style="font-size:13px;line-height:1.5;margin-top:6px">Ab dem 2. Kauf eines Artikels berechnet sie den Rhythmus und schlägt ihn unter „Bald fällig" vor – kurz bevor er wieder gebraucht wird. Je öfter ihr einkauft, desto genauer.</div></div>
+      ${L.length ? `<div class="sec"><div class="sechead"><span class="label">Eure Artikel</span></div><div class="list">${L.map((x) => `<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><span class="t">${esc(x.name)}</span><span class="s">${x.every ? rhythmText(x.every) : x.count + '× gekauft'}</span></div>
+        ${x.every ? `<div style="display:flex;align-items:center;gap:10px"><div class="bar grow"><i style="width:${x.pct}%;background:${x.pct >= 85 ? 'var(--amber-line)' : 'var(--green)'}"></i></div><span class="s" style="min-width:76px;text-align:right">${inDays(x.next)}</span></div>` : '<div class="s">noch 1 Kauf bis zum Vorschlag</div>'}</div>`).join('')}</div></div>` : '<div class="empty">Noch nichts gelernt. Hakt Artikel ab, wenn ihr sie gekauft habt.</div>'}
+      <div class="sec"><div class="sechead"><span class="label">Einstellungen</span></div><div class="list">
+        <div class="row"><div class="grow"><div class="t">Aufteilen lohnt sich ab</div><div class="s">Mindestersparnis bei mehreren Shops</div></div>
+          <div class="stepper"><button data-split="-1" aria-label="weniger">−</button><span style="min-width:44px;text-align:center;font-weight:600">${euro(st.minSplit ?? 3).replace(',00', '')}</span><button data-split="1" aria-label="mehr">+</button></div></div>
+      </div></div>
+      <div class="sec"><div class="sechead"><span class="label">Shops im Vergleich</span></div><div class="list">
+        ${SHOPS.map((x) => `<label class="row" style="cursor:pointer"><div class="grow"><div class="t">${esc(x.name)}</div><div class="s">${esc(x.note)}</div></div>
+          <input type="checkbox" data-shop="${x.id}" ${activeShops().includes(x) ? 'checked' : ''} style="width:24px;height:24px;accent-color:var(--neon)"></label>`).join('')}
+      </div><p class="hint" style="margin-top:8px">BILLA, INTERSPAR und HOFER liefern in Wien nicht mehr selbst. Andere Wiener Lieferdienste bitte melden – Claude baut sie ein.</p></div>`
+  };
+}
+function viewFamily() {
+  const link = location.origin + location.pathname + '?join=' + encodeURIComponent(me.code);
+  const members = (S.members && S.members.length ? S.members : [{ name: me.name }]);
+  return {
+    title: 'Familie & Siri', eyebrow: `<span>${esc(S.household.name || '')} · ${members.length} Personen</span>`,
+    body: `<div class="sec" style="margin-top:4px"><div class="sechead"><span class="label">Mitglieder</span></div><div class="list">
+      ${members.map((m) => `<div class="row"><span class="av" style="background:${colorFor(m.name)}">${esc(ini(m.name))}</span><div class="grow"><div class="t">${esc(m.name)}${m.name === me.name ? ' (du)' : ''}</div></div></div>`).join('')}
+      <div class="row"><button class="btn outline block" id="invite">${ui('share', 16)} Partner:in einladen</button></div></div></div>
+      <div class="card dark" style="margin-top:16px"><div style="display:flex;align-items:center;gap:10px;color:#fff;font-weight:600;font-size:16px">${ui('mic', 20)} Mit Siri hinzufügen</div>
+        <div style="background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0;font-size:15px;line-height:1.5;color:#fff">„Hey Siri, Einkauf"<br><span style="color:var(--muted)">Siri: „Was soll auf die Liste?"</span><br>„Milch, Brot und Eier"</div>
+        <div style="font-size:13px;line-height:1.5;color:var(--muted)">Einmalig einrichten – Anleitung Schritt 5. Diese Daten brauchst du dafür:</div>
+        <button class="btn ghost block" style="margin-top:12px" id="siri">${ui('copy', 16)} Siri-Daten kopieren</button></div>
+      <div class="sec"><div class="sechead"><span class="label">Dieses Gerät</span></div><div class="list">
+        <div class="row"><div class="grow"><div class="t">Dein Name</div><div class="s">${esc(me.name)}</div></div><button class="btn small outline" id="rename">Ändern</button></div>
+        <div class="row"><div class="grow"><div class="t">Version</div><div class="s">${esc(window.APP_VERSION)} · ${REMOTE ? 'online' : 'Demo-Modus'}</div></div></div>
+        ${REMOTE ? '<div class="row"><button class="btn ghost block" id="leave">Von diesem Haushalt abmelden</button></div>' : '<div class="row"><button class="btn ghost block" id="reset">Demo-Daten zurücksetzen</button></div>'}
+      </div></div>`,
+    _link: link
+  };
+}
+function viewSetup() {
+  const join = new URLSearchParams(location.search).get('join') || '';
+  const standalone = window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  const iphoneTip = !standalone && /iPhone|iPad/.test(navigator.userAgent)
+    ? `<div class="warn" style="margin-bottom:18px"><b>Erst als App installieren:</b> unten auf Teilen tippen → „Zum Home-Bildschirm". Dann die App vom Home-Bildschirm öffnen und hier weitermachen.${join ? ` Dein Code: <b>${esc(join)}</b>` : ''}</div>` : '';
+  const joinCard = `<div class="field" style="margin:0"><label for="s-code">Einladungscode</label><input id="s-code" autocapitalize="off" autocorrect="off" value="${esc(join)}"></div><button class="btn ${join ? 'green' : 'ghost'} block" style="margin-top:10px" id="s-join">Liste beitreten</button>`;
+  return `<main style="padding-top:calc(env(safe-area-inset-top) + 40px)"><h1>SmartFamily</h1><p class="s" style="font-size:15px;line-height:1.5;margin:8px 0 22px">Eure gemeinsame Einkaufsliste. Wie heißt du?</p>
+    ${iphoneTip}
+    <div class="field"><label for="s-name">Dein Name</label><input id="s-name" autocomplete="given-name" placeholder="z. B. Maria"></div>
+    ${join ? joinCard
+      : `<div class="field"><label for="s-hh">Name der Liste</label><input id="s-hh" value="Unser Haushalt"></div><button class="btn green block" id="s-new">Neue Liste anlegen</button>
+        <div class="card" style="margin-top:22px"><div class="t" style="font-weight:600">Schon eingeladen?</div><div class="s" style="margin:4px 0 10px">Gib den Code aus der Einladung ein.</div>${joinCard}</div>`}
+  </main>`;
+}
+
+/* ---------------- Rendern ---------------- */
+const TABS = [['list', 'Liste', 'list'], ['compare', 'Vergleich', 'chart'], ['order', 'Bestellen', 'cart'], ['learn', 'Gelernt', 'bulb'], ['family', 'Familie', 'people']];
+let lastView = null;
+function render() {
+  const app = $('#app');
+  if (!me) { if (!app.querySelector('#s-name')) { app.innerHTML = viewSetup(); bindSetup(); } return; }
+  const focus = document.activeElement && document.activeElement.id === 'add' ? $('#add').value : null;
+  const mainEl = $('main'); const scroll = mainEl && lastView === tab ? mainEl.scrollTop : 0;
+  const v = ({ list: viewList, compare: viewCompare, order: viewOrder, learn: viewLearn, family: viewFamily })[tab]();
+  const status = !REMOTE ? '<span class="dot"></span>Demo' : online ? '<span class="dot live"></span>live' : '<span class="dot off"></span>offline';
+  app.innerHTML = `<header class="top"><div class="eyebrow">${v.eyebrow || ''}<span style="margin-left:auto;display:flex;align-items:center;gap:6px">${status}</span></div><h1>${esc(v.title)}</h1>${v.head || ''}</header>
+    <main>${v.body}</main>${v.cta ? `<div class="cta">${v.cta}</div>` : ''}
+    <nav class="tabs">${TABS.map(([k, l, ic]) => `<button class="${tab === k ? 'on' : ''}" data-tab="${k}" aria-current="${tab === k ? 'page' : 'false'}">${ui(ic)}${l}</button>`).join('')}</nav>`;
+  $('main').scrollTop = scroll; lastView = tab;
+  if (focus !== null) { const a = $('#add'); a.value = focus; a.focus(); }
+  bind(v);
+}
+function bind(v) {
+  document.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { tab = b.dataset.tab; store.set('el.tab', tab); render(); $('main').scrollTop = 0; });
+  document.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => { tab = b.dataset.go; store.set('el.tab', tab); render(); });
+  document.querySelectorAll('[data-recipe]').forEach((b) => b.onclick = () => { const r = S.recipes.find((x) => x.id === b.dataset.recipe); if (r) recipeSheet(r); });
+  const sb = $('#scanbtn'); if (sb) sb.onclick = openScanner;
+  const nr = $('#newrecipe'); if (nr) nr.onclick = () => recipeEdit(null);
+  const add = $('#add'); if (add) { add.onkeydown = (e) => { if (e.key === 'Enter') addFromInput(); }; $('#addbtn').onclick = addFromInput; }
+  // Kacheln: tippen / lange drücken
+  document.querySelectorAll('.tile').forEach((t) => {
+    let timer = null, long = false, x0 = 0, y0 = 0;
+    const item = () => S.items.find((i) => String(i.id) === t.dataset.id);
+    t.addEventListener('pointerdown', (e) => { long = false; x0 = e.clientX; y0 = e.clientY; timer = setTimeout(() => { long = true; if (navigator.vibrate) navigator.vibrate(10); const i = item(); if (i) editItem(i); }, 480); });
+    t.addEventListener('pointermove', (e) => { if (Math.abs(e.clientX - x0) + Math.abs(e.clientY - y0) > 10) clearTimeout(timer); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => t.addEventListener(ev, () => clearTimeout(timer)));
+    t.addEventListener('contextmenu', (e) => e.preventDefault());
+    t.onclick = () => { if (long) return; const i = item(); if (!i) return; setStatus(i, t.dataset.kind === 'list' ? 'recent' : 'list'); };
+  });
+  document.querySelectorAll('[data-mode]').forEach((b) => b.onclick = () => { cmpMode = b.dataset.mode; render(); });
+  const demo = $('#demo'); if (demo) demo.onclick = () => { showDemo = true; render(); };
+  const sc = $('#startcmp'); if (sc) sc.onclick = startCompare;
+  if (tab === 'order' && v._lines) {
+    const ca = $('#copyall'); if (ca) ca.onclick = () => copy(v._text, 'Ganze Liste kopiert');
+    document.querySelectorAll('[data-copy]').forEach((b) => b.onclick = () => { copy(v._lines[+b.dataset.copy].search, 'Kopiert: ' + v._lines[+b.dataset.copy].search); b.textContent = 'Kopiert'; });
+    const o = $('#ordered'); if (o) o.onclick = () => sheet(`<h2>Alles bestellt?</h2><p class="s" style="font-size:15px;line-height:1.5">Alle ${S.items.filter((i) => i.status === 'list').length} Artikel werden als gekauft markiert und fürs Lernen gespeichert.</p><div class="btns"><button class="btn ghost" id="no">Abbrechen</button><button class="btn green" id="yes">Ja, bestellt</button></div>`, (b) => {
+      b.querySelector('#no').onclick = closeSheet;
+      b.querySelector('#yes').onclick = () => { closeSheet(); const ids = S.items.filter((i) => i.status === 'list').map((i) => i.id); act('buy_items', { p_ids: ids, p_by: me.name }, () => S.items.forEach((i) => { if (ids.includes(i.id)) { i.status = 'recent'; S.purchases.push({ name: i.name, bought_at: new Date().toISOString() }); } })); tab = 'list'; toast('Gespeichert – danke!'); };
+    });
+  }
+  document.querySelectorAll('[data-shop]').forEach((c) => c.onchange = () => { const st = Object.assign({ minSplit: 3 }, S.household.settings); st.shops = [...document.querySelectorAll('[data-shop]')].filter((x) => x.checked).map((x) => x.dataset.shop); act('save_settings', { p_settings: st }, () => { S.household.settings = st; }); });
+  document.querySelectorAll('[data-split]').forEach((b) => b.onclick = () => { const st = Object.assign({ minSplit: 3 }, S.household.settings); st.minSplit = Math.max(0, (st.minSplit ?? 3) + +b.dataset.split); act('save_settings', { p_settings: st }, () => { S.household.settings = st; }); });
+  if (tab === 'family') {
+    $('#invite').onclick = async () => { const text = `Komm in unsere Einkaufsliste in SmartFamily!\n1. Diesen Link in Safari öffnen: ${v._link}\n2. Teilen → „Zum Home-Bildschirm"\n3. App öffnen, Namen eingeben, Code: ${me.code}`; if (navigator.share) { try { await navigator.share({ title: 'SmartFamily', text }); return; } catch (e) { if (e.name === 'AbortError') return; } } copy(text, 'Einladung kopiert – jetzt per Nachricht senden'); };
+    $('#siri').onclick = () => copy(`URL: ${(window.CONFIG.SUPABASE_URL || '[SUPABASE_URL]').replace(/\/$/, '')}/rest/v1/rpc/add_text\napikey: ${window.CONFIG.SUPABASE_KEY || '[SUPABASE_KEY]'}\np_code: ${me.code}\np_by: ${me.name}`, 'Siri-Daten kopiert');
+    $('#rename').onclick = () => sheet(`<h2>Dein Name</h2><div class="field"><label for="r-n">Name</label><input id="r-n" value="${esc(me.name)}"></div><div class="btns"><button class="btn green" id="r-s">Speichern</button></div>`, (b) => b.querySelector('#r-s').onclick = async () => { const n = b.querySelector('#r-n').value.trim(); if (!n) return; closeSheet(); if (REMOTE) { try { await rpc('join_household', { p_code: me.code, p_member: n }); } catch (e) {} } me.name = n; store.set('el.me', me); refresh(); });
+    const leave = $('#leave'); if (leave) leave.onclick = () => sheet(`<h2>Abmelden?</h2><p class="s" style="font-size:15px;line-height:1.5">Die Liste bleibt erhalten. Du kannst jederzeit mit dem Einladungslink zurück.</p><div class="btns"><button class="btn ghost" id="no">Abbrechen</button><button class="btn" id="yes">Abmelden</button></div>`, (b) => { b.querySelector('#no').onclick = closeSheet; b.querySelector('#yes').onclick = () => { store.set('el.me', null); me = null; closeSheet(); render(); }; });
+    const reset = $('#reset'); if (reset) reset.onclick = () => { try { localStorage.removeItem('el.demo'); } catch (e) {} refresh(); toast('Demo zurückgesetzt'); };
+  }
+}
+function bindSetup() {
+  const go = async (fn, args) => {
+    const name = $('#s-name').value.trim(); if (!name) { toast('Bitte deinen Namen eingeben'); return; }
+    if (!REMOTE) { me = { code: 'demo', name }; store.set('el.me', me); refresh(); return; }
+    try { const r = await rpc(fn, Object.assign({ p_member: name }, args)); me = { code: (r && r.code) || args.p_code, name }; store.set('el.me', me); history.replaceState(null, '', location.pathname); refresh(); }
+    catch (e) { toast(/Unbekannter/.test(String(e.message)) ? 'Code nicht gefunden' : 'Keine Verbindung zur Datenbank – Einstellungen prüfen'); }
+  };
+  const n = $('#s-new'); if (n) n.onclick = () => go('create_household', { p_name: $('#s-hh').value.trim() || 'Unser Haushalt' });
+  $('#s-join').onclick = () => { const c = $('#s-code').value.trim(); if (!c) { toast('Bitte Code eingeben'); return; } go('join_household', { p_code: c }); };
+}
+
+/* ---------------- Start, Live-Abgleich, Updates ---------------- */
+render(); refresh();
+setInterval(() => { if (document.visibilityState === 'visible' && !$('#sheet')) refresh(); }, 4000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(); });
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|claudeusercontent/.test(location.hostname)) {
+  navigator.serviceWorker.register('sw.js').then((reg) => {
+    setInterval(() => reg.update(), 60 * 60 * 1000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update(); });
+  }).catch(() => {});
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded) return; reloaded = true; location.reload(); });
+}
+</script>
+</body>
+</html>
